@@ -93,8 +93,8 @@ body {
 }
 
 .brand-mark {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-md);
   background: rgba(91, 145, 209, 0.2);
   color: #9dc5f5;
@@ -157,7 +157,7 @@ body {
     flex-shrink: 0;
     background: var(--color-sidebar);
     color: #e6eef8;
-    padding: var(--space-5) var(--space-3);
+    padding: var(--space-6) var(--space-4);
     position: sticky;
     top: 0;
     height: 100vh;
@@ -167,27 +167,27 @@ body {
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: var(--space-1) var(--space-2) var(--space-5);
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .brand-subtitle {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: #9db2cc;
   font-weight: 500;
 }
@@ -195,22 +195,22 @@ body {
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
 }
 
 .nav-item {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   background: transparent;
   color: #c5d4e8;
   border: none;
   border-left: 3px solid transparent;
   border-radius: var(--radius-md);
-  padding: 9px 10px;
+  padding: 11px 12px;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
