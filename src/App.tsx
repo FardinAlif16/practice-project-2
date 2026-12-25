@@ -182,8 +182,6 @@ export default function App() {
   return (
     <div className="app-shell">
       <Sidebar
-        shiftId={shift.shift_id}
-        asOf={shift.as_of}
         activeView={activeView}
         onChangeView={setActiveView}
         totalFridges={evaluatedFridges.length}
@@ -274,8 +272,6 @@ export default function App() {
             )
           ) : (
             <HandoverView
-              shiftId={shift.shift_id}
-              asOf={shift.as_of}
               allFridges={evaluatedFridges}
               nonSafeFridges={nonSafeFridges}
               decisions={currentDecisions}

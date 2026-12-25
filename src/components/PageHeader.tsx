@@ -33,8 +33,8 @@ export function PageHeader({
     <header className="page-header">
       <div className="page-header-left">
         <h1 className="page-title">Cold Chain Night Desk</h1>
-        <p className="shift-time-text tabular-nums">
-          {shiftId} · {formatAsOfBdt(asOf)}
+        <p className="shift-time-text tabular-nums" title={`Shift: ${shiftId}`}>
+          {formatAsOfBdt(asOf)}
         </p>
       </div>
 

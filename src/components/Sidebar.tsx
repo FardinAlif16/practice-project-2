@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { ClipboardList, LayoutDashboard, Menu, Snowflake, X } from 'lucide-react';
-import { formatAsOfBdt } from '../logic/triage';
 
 export type ActiveView = 'board' | 'handover';
 
 interface SidebarProps {
-  shiftId: string;
-  asOf: string;
   activeView: ActiveView;
   onChangeView: (view: ActiveView) => void;
   totalFridges: number;
@@ -15,8 +12,6 @@ interface SidebarProps {
 }
 
 export function Sidebar({
-  shiftId,
-  asOf,
   activeView,
   onChangeView,
   totalFridges,
@@ -85,11 +80,6 @@ export function Sidebar({
               {handoverBadge}
             </span>
           </button>
-
-          <div className="mobile-drawer-shift">
-            <span className="sidebar-shift-id">{shiftId}</span>
-            <span className="sidebar-shift-time tabular-nums">{formatAsOfBdt(asOf)}</span>
-          </div>
         </nav>
       )}
 
@@ -130,13 +120,6 @@ export function Sidebar({
               </span>
             </button>
           </nav>
-        </div>
-
-        <div className="sidebar-footer">
-          <div className="sidebar-shift-card">
-            <span className="sidebar-shift-id">{shiftId}</span>
-            <span className="sidebar-shift-time tabular-nums">{formatAsOfBdt(asOf)}</span>
-          </div>
         </div>
       </aside>
     </>

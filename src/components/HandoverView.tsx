@@ -4,8 +4,6 @@ import type { EvaluatedFridge, ShiftDecisions } from '../types';
 import { StatusBadge } from './StatusBadge';
 
 interface HandoverViewProps {
-  shiftId: string;
-  asOf: string;
   allFridges: EvaluatedFridge[];
   nonSafeFridges: EvaluatedFridge[];
   decisions: ShiftDecisions;
