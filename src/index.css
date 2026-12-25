@@ -425,8 +425,9 @@ svg text {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-blue);
-  border-color: var(--color-blue);
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
 }
 
 .btn-secondary {
@@ -436,8 +437,9 @@ svg text {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-pale-blue);
-  border-color: var(--color-blue-secondary);
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
 }
 
 .btn-sm {
@@ -478,6 +480,13 @@ svg text {
   font-weight: 600;
   color: var(--color-text);
   user-select: none;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.fail-switch:hover {
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
 }
 
 .fail-switch input {
@@ -656,8 +665,18 @@ svg text {
 }
 
 .summary-card:hover {
-  background: var(--color-pale-blue);
-  border-color: var(--color-blue-secondary);
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
+}
+
+.summary-card:hover .summary-label,
+.summary-card:hover .summary-status-tag {
+  color: #c5d4e8;
+}
+
+.summary-card:hover .summary-count {
+  color: #ffffff;
 }
 
 .summary-card-active {
@@ -808,6 +827,13 @@ svg text {
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.filter-clear-btn:hover {
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
 }
 
 .table-empty-filter {
@@ -858,7 +884,29 @@ svg text {
 }
 
 .fridge-row:hover {
-  background: var(--color-pale-blue);
+  background: var(--color-sidebar);
+  color: #ffffff;
+}
+
+.fridge-row:hover .unit-name,
+.fridge-row:hover .temp-value,
+.fridge-row:hover .doses-cell,
+.fridge-row:hover .time-cell {
+  color: #ffffff;
+}
+
+.fridge-row:hover .unit-id,
+.fridge-row:hover .row-decision-pending,
+.fridge-row:hover .muted-dash {
+  color: #c5d4e8;
+}
+
+.fridge-row:hover .row-decision-saved {
+  color: #b7f0dd;
+}
+
+.fridge-row:hover .temp-missing {
+  color: #ffd3b3;
 }
 
 .fridge-row-selected {
@@ -956,8 +1004,9 @@ svg text {
 }
 
 .btn-table-action:hover {
-  background: var(--color-ice-blue);
-  border-color: var(--color-blue-secondary);
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
 }
 
 .btn-table-action-active {
@@ -989,7 +1038,29 @@ svg text {
 }
 
 .mobile-fridge-card:hover {
-  background: var(--color-pale-blue);
+  background: var(--color-sidebar);
+  color: #ffffff;
+}
+
+.mobile-fridge-card:hover .unit-name,
+.mobile-fridge-card:hover .mobile-metric-val {
+  color: #ffffff;
+}
+
+.mobile-fridge-card:hover .unit-id,
+.mobile-fridge-card:hover .mobile-metric-label,
+.mobile-fridge-card:hover .mobile-metric-time,
+.mobile-fridge-card:hover .row-decision-pending {
+  color: #c5d4e8;
+}
+
+.mobile-fridge-card:hover .mobile-open-link {
+  color: #9dc5f5;
+}
+
+.mobile-fridge-card:hover .mobile-safe-hint,
+.mobile-fridge-card:hover .row-decision-saved {
+  color: #b7f0dd;
 }
 
 .mobile-fridge-card-selected {
@@ -1098,6 +1169,12 @@ svg text {
   cursor: pointer;
 }
 
+.btn-back:hover {
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
+}
+
 .btn-close-desktop {
   display: none;
   align-items: center;
@@ -1112,8 +1189,9 @@ svg text {
 }
 
 .btn-close-desktop:hover {
-  color: var(--color-navy);
-  background: var(--color-ice-blue);
+  color: #ffffff;
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
 }
 
 @media (min-width: 960px) {
@@ -1528,8 +1606,9 @@ svg text {
 }
 
 .action-radio-card:hover {
-  background: var(--color-pale-blue);
-  border-color: var(--color-blue-secondary);
+  background: var(--color-sidebar);
+  border-color: var(--color-sidebar);
+  color: #ffffff;
 }
 
 .action-radio-checked {
