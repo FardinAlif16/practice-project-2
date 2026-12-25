@@ -34,12 +34,11 @@ export function Sidebar({
     nonSafeCount === 0
       ? '0'
       : undecidedCount > 0
-        ? `${undecidedCount} left`
+        ? `${undecidedCount}`
         : 'Done';
 
   return (
     <>
-      {/* Mobile Top Bar (< 960px) */}
       <div className="mobile-topbar">
         <div className="mobile-brand">
           <span className="brand-mark" aria-hidden="true">
@@ -61,21 +60,16 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Mobile Collapsible Navigation Drawer */}
       {mobileMenuOpen && (
-        <nav
-          id="mobile-nav-drawer"
-          className="mobile-drawer"
-          aria-label="Primary navigation"
-        >
+        <nav id="mobile-nav-drawer" className="mobile-drawer" aria-label="Primary navigation">
           <button
             type="button"
             className={`nav-item ${activeView === 'board' ? 'nav-item-active' : ''}`}
             aria-current={activeView === 'board' ? 'page' : undefined}
             onClick={() => handleNav('board')}
           >
-            <LayoutDashboard size={17} strokeWidth={1.8} aria-hidden="true" />
-            <span className="nav-label">Dashboard</span>
+            <LayoutDashboard size={18} strokeWidth={1.8} aria-hidden="true" />
+            <span className="nav-label">Board</span>
             <span className="nav-badge">{totalFridges}</span>
           </button>
 
@@ -85,29 +79,25 @@ export function Sidebar({
             aria-current={activeView === 'handover' ? 'page' : undefined}
             onClick={() => handleNav('handover')}
           >
-            <ClipboardList size={17} strokeWidth={1.8} aria-hidden="true" />
-            <span className="nav-label">Handover Report</span>
-            <span
-              className={`nav-badge ${undecidedCount > 0 ? 'nav-badge-alert' : 'nav-badge-ok'}`}
-            >
+            <ClipboardList size={18} strokeWidth={1.8} aria-hidden="true" />
+            <span className="nav-label">Handover</span>
+            <span className={`nav-badge ${undecidedCount > 0 ? 'nav-badge-alert' : 'nav-badge-ok'}`}>
               {handoverBadge}
             </span>
           </button>
 
           <div className="mobile-drawer-shift">
-            <span className="sidebar-shift-label">Active shift</span>
             <span className="sidebar-shift-id">{shiftId}</span>
             <span className="sidebar-shift-time tabular-nums">{formatAsOfBdt(asOf)}</span>
           </div>
         </nav>
       )}
 
-      {/* Desktop Fixed Navy Sidebar (>= 960px) */}
       <aside className="desktop-sidebar" aria-label="Application navigation">
         <div className="sidebar-top">
           <div className="sidebar-brand">
             <span className="brand-mark" aria-hidden="true">
-              <Snowflake size={19} strokeWidth={2} />
+              <Snowflake size={20} strokeWidth={2} />
             </span>
             <div className="brand-text">
               <span className="brand-title">Cold Chain</span>
@@ -122,8 +112,8 @@ export function Sidebar({
               aria-current={activeView === 'board' ? 'page' : undefined}
               onClick={() => handleNav('board')}
             >
-              <LayoutDashboard size={17} strokeWidth={1.8} aria-hidden="true" />
-              <span className="nav-label">Dashboard</span>
+              <LayoutDashboard size={18} strokeWidth={1.8} aria-hidden="true" />
+              <span className="nav-label">Board</span>
               <span className="nav-badge">{totalFridges}</span>
             </button>
 
@@ -133,11 +123,9 @@ export function Sidebar({
               aria-current={activeView === 'handover' ? 'page' : undefined}
               onClick={() => handleNav('handover')}
             >
-              <ClipboardList size={17} strokeWidth={1.8} aria-hidden="true" />
-              <span className="nav-label">Handover Report</span>
-              <span
-                className={`nav-badge ${undecidedCount > 0 ? 'nav-badge-alert' : 'nav-badge-ok'}`}
-              >
+              <ClipboardList size={18} strokeWidth={1.8} aria-hidden="true" />
+              <span className="nav-label">Handover</span>
+              <span className={`nav-badge ${undecidedCount > 0 ? 'nav-badge-alert' : 'nav-badge-ok'}`}>
                 {handoverBadge}
               </span>
             </button>
@@ -146,13 +134,9 @@ export function Sidebar({
 
         <div className="sidebar-footer">
           <div className="sidebar-shift-card">
-            <span className="sidebar-shift-label">Current shift</span>
             <span className="sidebar-shift-id">{shiftId}</span>
             <span className="sidebar-shift-time tabular-nums">{formatAsOfBdt(asOf)}</span>
           </div>
-          <p className="sidebar-disclaimer">
-            Exercise data only. Not medical guidance.
-          </p>
         </div>
       </aside>
     </>

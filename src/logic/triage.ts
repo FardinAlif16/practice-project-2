@@ -78,13 +78,12 @@ export function evaluateFridge(fridge: Fridge, slotTimes: string[]): EvaluatedFr
   if (worstFreeze || sustainedHigh) {
     let reason: string;
     if (worstFreeze && sustainedHigh) {
-      const vals = lastThree.map((s) => formatTemp(s.value)).join(', ');
-      reason = `Dropped to ${formatTemp(worstFreeze.value)} at ${worstFreeze.time} (at or below 0.0 °C), and the three most recent available readings (${vals}) are all above 8.0 °C.`;
+      reason = `Reached ${formatTemp(worstFreeze.value)} at ${worstFreeze.time} (≤ 0.0 °C) and last 3 readings are above 8.0 °C.`;
     } else if (worstFreeze) {
-      reason = `Dropped to ${formatTemp(worstFreeze.value)} at ${worstFreeze.time}, which is at or below the 0.0 °C freeze threshold.`;
+      reason = `Reached ${formatTemp(worstFreeze.value)} at ${worstFreeze.time} (at or below 0.0 °C).`;
     } else {
       const vals = lastThree.map((s) => formatTemp(s.value)).join(', ');
-      reason = `The three most recent available readings (${vals}) are all above 8.0 °C.`;
+      reason = `Last 3 readings (${vals}) are all above 8.0 °C.`;
     }
 
     return {
@@ -100,8 +99,8 @@ export function evaluateFridge(fridge: Fridge, slotTimes: string[]): EvaluatedFr
   if (fridge.readings[7] === null && fridge.readings[8] === null) {
     const reason =
       available.length === 0
-        ? `No readings arrived in any of the nine slots, including the last two (${slotTimes[7]} and ${slotTimes[8]}).`
-        : `The last two reading slots (${slotTimes[7]} and ${slotTimes[8]}) are both missing.`;
+        ? `No readings arrived in any slot (last two: ${slotTimes[7]}, ${slotTimes[8]}).`
+        : `Last two slots (${slotTimes[7]}, ${slotTimes[8]}) are missing.`;
 
     return {
       fridge,
@@ -114,12 +113,11 @@ export function evaluateFridge(fridge: Fridge, slotTimes: string[]): EvaluatedFr
 
   // Rule 3: Watch
   if (latestReading && (latestReading.value < 2.0 || latestReading.value > 8.0)) {
-    const direction =
-      latestReading.value < 2.0 ? 'below the 2.0 °C safe minimum' : 'above the 8.0 °C safe maximum';
+    const bound = latestReading.value < 2.0 ? 'below 2.0 °C' : 'above 8.0 °C';
     return {
       fridge,
       status: 'Watch',
-      reason: `The most recent reading is ${formatTemp(latestReading.value)} at ${latestReading.time}, which is ${direction}.`,
+      reason: `Latest reading is ${formatTemp(latestReading.value)} at ${latestReading.time} (${bound}).`,
       slots,
       latestReading,
     };
@@ -128,11 +126,11 @@ export function evaluateFridge(fridge: Fridge, slotTimes: string[]): EvaluatedFr
   // Rule 4: Safe
   const latestText = latestReading
     ? `${formatTemp(latestReading.value)} at ${latestReading.time}`
-    : 'within range';
+    : 'in range';
   return {
     fridge,
     status: 'Safe',
-    reason: `The most recent reading (${latestText}) is within the 2.0 to 8.0 °C safe range, with no freeze event or signal loss.`,
+    reason: `Latest reading is ${latestText} (within 2.0–8.0 °C).`,
     slots,
     latestReading,
   };

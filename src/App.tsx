@@ -154,9 +154,7 @@ export default function App() {
       setTimeout(() => {
         if (makeSavesFail) {
           reject(
-            new Error(
-              'Save failed — decision was not saved. Your action and note were kept so you can try again.',
-            ),
+            new Error('Not saved. Your action and note were kept — try again.'),
           );
           return;
         }
@@ -232,10 +230,8 @@ export default function App() {
           {activeView === 'board' ? (
             evaluatedFridges.length === 0 ? (
               <div className="empty-state">
-                <h2>No refrigerators in this shift</h2>
-                <p>
-                  There is nothing to check. Load another shift file to begin monitoring.
-                </p>
+                <h2>Nothing to check</h2>
+                <p>No refrigerators in this shift.</p>
               </div>
             ) : (
               <>

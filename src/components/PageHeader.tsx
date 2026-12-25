@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Clock, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { formatAsOfBdt } from '../logic/triage';
 
 interface PageHeaderProps {
@@ -32,19 +32,9 @@ export function PageHeader({
   return (
     <header className="page-header">
       <div className="page-header-left">
-        <div className="shift-status-row">
-          <span className="shift-pill">
-            <Clock size={13} strokeWidth={2} aria-hidden="true" />
-            <span>Shift {shiftId}</span>
-          </span>
-          <span className="shift-time-text tabular-nums">
-            As of {formatAsOfBdt(asOf)}
-          </span>
-        </div>
-
         <h1 className="page-title">Cold Chain Night Desk</h1>
-        <p className="page-description">
-          Monitor refrigerators, identify issues, and record actions.
+        <p className="shift-time-text tabular-nums">
+          {shiftId} · {formatAsOfBdt(asOf)}
         </p>
       </div>
 
@@ -64,8 +54,8 @@ export function PageHeader({
           onClick={() => fileInputRef.current?.click()}
           disabled={isLoadingShift}
         >
-          <Upload size={15} strokeWidth={2} aria-hidden="true" />
-          <span>{isLoadingShift ? 'Loading shift…' : 'Load shift file'}</span>
+          <Upload size={16} strokeWidth={2} aria-hidden="true" />
+          <span>{isLoadingShift ? 'Loading…' : 'Load shift file'}</span>
         </button>
 
         <label className="fail-switch" htmlFor="make-saves-fail-switch">
@@ -79,9 +69,7 @@ export function PageHeader({
           <span className="switch-track" aria-hidden="true">
             <span className="switch-thumb" />
           </span>
-          <span className="switch-label">
-            Make saves fail{makeSavesFail ? ' (ON)' : ''}
-          </span>
+          <span className="switch-label">Make saves fail</span>
         </label>
       </div>
     </header>

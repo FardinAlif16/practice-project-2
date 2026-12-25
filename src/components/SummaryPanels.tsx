@@ -23,21 +23,16 @@ export function SummaryPanels({
     counts[item.status] += 1;
   }
 
-  const panels: {
-    status: Status;
-    label: string;
-    cls: string;
-    Icon: typeof AlertOctagon;
-  }[] = [
-    { status: 'Act now', label: 'Require Action', cls: 'summary-act', Icon: AlertOctagon },
-    { status: 'No signal', label: 'No Signal', cls: 'summary-nosig', Icon: WifiOff },
-    { status: 'Watch', label: 'Under Observation', cls: 'summary-watch', Icon: AlertTriangle },
-    { status: 'Safe', label: 'All Good', cls: 'summary-safe', Icon: CheckCircle2 },
+  const panels: { status: Status; cls: string; Icon: typeof AlertOctagon }[] = [
+    { status: 'Act now', cls: 'summary-act', Icon: AlertOctagon },
+    { status: 'No signal', cls: 'summary-nosig', Icon: WifiOff },
+    { status: 'Watch', cls: 'summary-watch', Icon: AlertTriangle },
+    { status: 'Safe', cls: 'summary-safe', Icon: CheckCircle2 },
   ];
 
   return (
-    <section className="summary-grid" aria-label="Operational summary">
-      {panels.map(({ status, label, cls, Icon }) => {
+    <section className="summary-grid" aria-label="Status counts">
+      {panels.map(({ status, cls, Icon }) => {
         const isActive = activeFilter === status;
         return (
           <button
@@ -48,14 +43,13 @@ export function SummaryPanels({
             onClick={() => onToggleFilter(status)}
           >
             <div className="summary-card-top">
-              <span className="summary-label">{label}</span>
+              <span className="summary-label">{status}</span>
               <span className="summary-icon" aria-hidden="true">
-                <Icon size={16} strokeWidth={2} />
+                <Icon size={17} strokeWidth={2} />
               </span>
             </div>
             <div className="summary-card-bottom">
               <span className="summary-count tabular-nums">{counts[status]}</span>
-              <span className="summary-status-tag">{status}</span>
             </div>
           </button>
         );

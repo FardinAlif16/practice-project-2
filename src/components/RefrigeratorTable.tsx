@@ -23,47 +23,36 @@ export function RefrigeratorTable({
   setRowButtonRef,
 }: RefrigeratorTableProps) {
   return (
-    <section className="table-panel" aria-label="Refrigerator triage list">
-      <div className="table-panel-header">
-        <div>
-          <h2 className="panel-title">Refrigerators</h2>
-          <p className="panel-subtitle">
-            Ordered by urgency, then doses stored, then ID
-          </p>
-        </div>
-
-        {activeFilter && (
-          <button
-            type="button"
-            className="filter-clear-btn"
-            onClick={onClearFilter}
-          >
-            <span>Filtered: {activeFilter}</span>
+    <section className="table-panel" aria-label="Refrigerators">
+      {activeFilter && (
+        <div className="table-panel-header">
+          <span className="panel-title">{activeFilter}</span>
+          <button type="button" className="filter-clear-btn" onClick={onClearFilter}>
+            <span>Clear</span>
             <X size={14} strokeWidth={2} aria-hidden="true" />
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {fridges.length === 0 ? (
         <div className="table-empty-filter">
-          <p>No refrigerators match the &ldquo;{activeFilter}&rdquo; filter.</p>
+          <p>No {activeFilter} units.</p>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClearFilter}>
-            Show all refrigerators
+            Show all
           </button>
         </div>
       ) : (
         <>
-          {/* Desktop Table (>= 768px) */}
           <div className="desktop-table-wrap">
             <table className="fridge-table">
               <thead>
                 <tr>
                   <th scope="col">Unit</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Temperature</th>
+                  <th scope="col">Temp</th>
                   <th scope="col">Doses</th>
-                  <th scope="col">Last Update</th>
-                  <th scope="col" className="col-action">Action</th>
+                  <th scope="col">Time</th>
+                  <th scope="col" className="col-action"></th>
                 </tr>
               </thead>
               <tbody>
@@ -86,18 +75,10 @@ export function RefrigeratorTable({
                       <td>
                         <div className="status-cell">
                           <StatusBadge status={status} />
-                          {status !== 'Safe' && (
-                            <span
-                              className={`row-decision-tag ${decision ? 'row-decision-saved' : 'row-decision-pending'}`}
-                            >
-                              {decision ? (
-                                <>
-                                  <Check size={12} strokeWidth={2.5} aria-hidden="true" />
-                                  <span>{decision.action}</span>
-                                </>
-                              ) : (
-                                'Needs decision'
-                              )}
+                          {status !== 'Safe' && decision && (
+                            <span className="row-decision-tag row-decision-saved">
+                              <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                              <span>{decision.action}</span>
                             </span>
                           )}
                         </div>
@@ -125,10 +106,11 @@ export function RefrigeratorTable({
                           type="button"
                           className={`btn-table-action ${isSelected ? 'btn-table-action-active' : ''}`}
                           aria-pressed={isSelected}
+                          aria-label={`Open ${fridge.name}`}
                           onClick={() => onSelectFridge(fridge.id)}
                         >
-                          <span>View details</span>
-                          <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
+                          <span>Open</span>
+                          <ChevronRight size={15} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
@@ -138,7 +120,6 @@ export function RefrigeratorTable({
             </table>
           </div>
 
-          {/* Mobile Structured Cards (< 768px) */}
           <div className="mobile-cards-list">
             {fridges.map((item) => {
               const { fridge, status, latestReading } = item;
@@ -167,40 +148,28 @@ export function RefrigeratorTable({
                   </div>
 
                   <div className="mobile-card-metrics">
-                    <div className="mobile-metric">
-                      <span className="mobile-metric-label">Temperature</span>
-                      {latestReading && latestReading.value !== null ? (
-                        <span className="mobile-metric-val tabular-nums">
-                          {formatTemp(latestReading.value)}
-                          <span className="mobile-metric-time"> · {latestReading.time}</span>
-                        </span>
-                      ) : (
-                        <span className="temp-missing">No reading</span>
-                      )}
-                    </div>
-
-                    <div className="mobile-metric mobile-metric-right">
-                      <span className="mobile-metric-label">Doses</span>
+                    {latestReading && latestReading.value !== null ? (
                       <span className="mobile-metric-val tabular-nums">
-                        {fridge.doses.toLocaleString('en-US')}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mobile-card-foot">
-                    {status !== 'Safe' ? (
-                      <span
-                        className={`row-decision-tag ${decision ? 'row-decision-saved' : 'row-decision-pending'}`}
-                      >
-                        {decision ? `Saved: ${decision.action}` : 'No decision yet'}
+                        {formatTemp(latestReading.value)}
+                        <span className="mobile-metric-time"> · {latestReading.time}</span>
                       </span>
                     ) : (
-                      <span className="mobile-safe-hint">Within safe limits</span>
+                      <span className="temp-missing">No reading</span>
                     )}
-                    <span className="mobile-open-link" aria-hidden="true">
-                      View details <ChevronRight size={14} strokeWidth={2} />
+
+                    <span className="mobile-metric-val tabular-nums">
+                      {fridge.doses.toLocaleString('en-US')} doses
                     </span>
                   </div>
+
+                  {status !== 'Safe' && decision && (
+                    <div className="mobile-card-foot">
+                      <span className="row-decision-tag row-decision-saved">
+                        <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                        <span>{decision.action}</span>
+                      </span>
+                    </div>
+                  )}
                 </button>
               );
             })}
