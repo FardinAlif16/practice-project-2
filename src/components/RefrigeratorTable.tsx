@@ -1,6 +1,7 @@
 import { Check, ChevronRight, X } from 'lucide-react';
 import { formatTemp } from '../logic/triage';
 import type { EvaluatedFridge, ShiftDecisions, Status } from '../types';
+import { OpenFridgeButton } from './OpenFridgeButton';
 import { StatusBadge } from './StatusBadge';
 
 interface RefrigeratorTableProps {
@@ -101,17 +102,20 @@ export function RefrigeratorTable({
                         )}
                       </td>
                       <td className="col-action">
-                        <button
-                          ref={(el) => setRowButtonRef(fridge.id, el)}
+                        <OpenFridgeButton
+                          buttonRef={(el) => setRowButtonRef(fridge.id, el)}
                           type="button"
-                          className={`btn-table-action ${isSelected ? 'btn-table-action-active' : ''}`}
                           aria-pressed={isSelected}
-                          aria-label={`Open ${fridge.name}`}
+                          aria-label={isSelected ? `Close ${fridge.name}` : `Open ${fridge.name}`}
                           onClick={() => onSelectFridge(fridge.id)}
                         >
-                          <span>Open</span>
-                          <ChevronRight size={15} strokeWidth={2} aria-hidden="true" />
-                        </button>
+                          <span>{isSelected ? 'Close' : 'Open'}</span>
+                          {isSelected ? (
+                            <X size={15} strokeWidth={2.5} aria-hidden="true" />
+                          ) : (
+                            <ChevronRight size={15} strokeWidth={2.5} aria-hidden="true" />
+                          )}
+                        </OpenFridgeButton>
                       </td>
                     </tr>
                   );

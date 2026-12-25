@@ -89,7 +89,22 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedFridgeId, activeView]);
 
-  const handleSelectFridge = (fridgeId: string) => {
+  const handleToggleFridge = (fridgeId: string) => {
+    if (selectedFridgeId === fridgeId && activeView === 'board') {
+      setSelectedFridgeId(null);
+      requestAnimationFrame(() => {
+        rowButtonRefs.current[fridgeId]?.focus();
+      });
+      return;
+    }
+    setSelectedFridgeId(fridgeId);
+    setActiveView('board');
+    requestAnimationFrame(() => {
+      detailHeadingRef.current?.focus();
+    });
+  };
+
+  const handleInspectFridge = (fridgeId: string) => {
     setSelectedFridgeId(fridgeId);
     setActiveView('board');
     requestAnimationFrame(() => {
@@ -247,7 +262,7 @@ export default function App() {
                       selectedFridgeId={selectedFridge?.fridge.id ?? null}
                       activeFilter={statusFilter}
                       onClearFilter={() => setStatusFilter(null)}
-                      onSelectFridge={handleSelectFridge}
+                      onSelectFridge={handleToggleFridge}
                       setRowButtonRef={(id, el) => {
                         rowButtonRefs.current[id] = el;
                       }}
@@ -275,7 +290,7 @@ export default function App() {
               allFridges={evaluatedFridges}
               nonSafeFridges={nonSafeFridges}
               decisions={currentDecisions}
-              onInspectFridge={handleSelectFridge}
+              onInspectFridge={handleInspectFridge}
             />
           )}
         </main>

@@ -1,0 +1,32 @@
+/*
+ * From Uiverse.io by felipesntr - https://uiverse.io/felipesntr/yellow-robin-29
+ * MIT License, Copyright (c) felipesntr (Felipe Santos)
+ */
+
+.uiverse-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  padding: 0.55em 1.35em;
+  background-color: #000;
+  border: 3px solid yellow;
+  border-radius: 1em;
+  color: #fff;
+  font-weight: bolder;
+  cursor: pointer;
+  transition: cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.4s;
+  box-shadow: -5px 5px 0px 0px yellow;
+  margin: 4px 4px 6px 6px;
+}
+
+.uiverse-open-btn:hover {
+  transform: translate(5px, -5px);
+}
+
+.uiverse-open-btn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
