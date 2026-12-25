@@ -5,16 +5,18 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: 17px;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
 }
 
 @media (min-width: 960px) {
   html {
-    font-size: 18px;
+    font-size: 20px;
   }
 }
 
-html,
 body {
   margin: 0;
   padding: 0;
@@ -320,7 +322,7 @@ svg text {
 }
 
 .main-content {
-  max-width: 1360px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: var(--space-4);
 }
@@ -759,7 +761,7 @@ svg text {
 
 @media (min-width: 960px) {
   .workspace-grid.has-selection {
-    grid-template-columns: minmax(0, 1.2fr) minmax(370px, 430px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(400px, 470px);
   }
 
   .workspace-detail-col {
