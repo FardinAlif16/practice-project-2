@@ -14,26 +14,26 @@ Other commands:
 - `npm run build` — type-check and build static files into `dist/`
 - `npm run preview` — preview the production build locally
 
-## Libraries Used
+## Libraries & Assets Used
 
 - **React 19** & **React DOM** — UI state and rendering
 - **TypeScript** — static types for shift data, triage evaluation, and decisions
 - **Vite** — dev server and static production bundler
-- **Lucide React** — consistent stroke icons across navigation, status badges, and actions
-- **Vitest** — unit test runner for triage rules and file validation
-- Custom CSS design tokens (`src/styles/design-tokens.css`) and inline SVG 9-slot temperature chart.
-- **Typography:** Configured for **Braden Soft** (`@font-face` in `src/styles/design-tokens.css`). Place the licensed `braden-soft.woff2` file at `public/fonts/braden-soft.woff2` to activate it; until supplied, the interface uses a clean system sans-serif fallback.
+- **Lucide React** — icons across navigation, status badges, and actions
+- **Vitest** — unit test runner for triage logic and JSON validation
+- **Uiverse.io UI elements (MIT License)** — adapted button/icon animations by Codecite (`modern-pig-84`), Felipe Santos (`yellow-robin-29`), and mrhyddenn (`slippery-bear-64`)
+- **Typography:** Configured for **Braden Soft** (`@font-face` in `src/styles/design-tokens.css`; place licensed font files in `public/fonts/` to activate) with **Dosis** (Google Fonts) as the open-source rounded condensed fallback.
 
 ## AI Tools Used
 
-- **Google Antigravity (Gemini)** — used for scaffolding, triage logic, responsive CSS, and test authoring.
+- **Google Antigravity (Gemini)** — used for scaffolding, triage logic, responsive CSS, Uiverse adaptation, and unit tests.
 
 ## Design Note
 
-**Riskiest decision:** Computing all nine slot times via deterministic UTC millisecond arithmetic shifted by `+06:00` instead of local `Date` getters or `Intl` timezone formatting. I rejected local `Date` methods because any device outside Bangladesh would display wrong slot times, and rejected `Intl` timezone strings to avoid browser tzdata differences.
+**Riskiest decision:** Computing all nine slot times via deterministic UTC millisecond arithmetic shifted by `+06:00` instead of local `Date` getters or `Intl` timezone formatting. I rejected local `Date` methods because devices outside Bangladesh would show wrong slot times, and rejected `Intl` timezone strings to avoid browser tzdata differences.
 
-**Problem found & fix:** Testing at 360 px showed the `Night Board` and `Morning Handover` tabs plus long JSON error strings could exceed the 328 px inner width and cause sideways scrolling. Commit `d037795` reduced mobile tab padding, enabled `flex-wrap`, and added `overflow-wrap: anywhere` to banners and notes.
+**Problem found & fix:** While scrolling the desktop board, `overflow-x: hidden` on `html` and `body` disabled `position: sticky`, causing the `100vh` navy sidebar to stop halfway down the page. Commit `9248d6a` switched to `overflow-x: clip`, set `.desktop-sidebar` to `align-self: stretch; min-height: 100vh`, and made `.sidebar-top` sticky.
 
-**AI suggestion refused:** I refused adding HTML `maxLength={200}` to the note textarea because silent truncation hides over-length input instead of rejecting it. The form now lets users type past 200 characters and blocks saving with a live counter and explicit error message.
+**AI suggestion refused:** I refused putting HTML `maxLength={200}` on the decision note textarea because silent truncation hides over-length input instead of rejecting it. The form allows typing past 200 characters and blocks saving with a live counter and error message.
 
-**Known gap:** Decisions are stored only in browser `localStorage`, so clearing browser storage or switching phones loses them, and there is no print/CSV export for Selina's morning handover.
+**Known gap:** Decisions are saved only in browser `localStorage`, so clearing site storage or switching phones loses them, and there is no print/CSV export for Selina's handover.
