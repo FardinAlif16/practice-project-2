@@ -11,19 +11,26 @@
   font-family: inherit;
   font-size: 0.88rem;
   padding: 0.55em 1.35em;
-  background-color: #000;
-  border: 3px solid yellow;
+  background-color: #efe0be;
+  border: 2.5px solid #b89b67;
   border-radius: 1em;
-  color: #fff;
-  font-weight: bolder;
+  color: var(--color-navy);
+  font-weight: 700;
   cursor: pointer;
   transition: cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.4s;
-  box-shadow: -5px 5px 0px 0px yellow;
+  box-shadow: -5px 5px 0px 0px #cbb07d;
   margin: 4px 4px 6px 6px;
 }
 
 .uiverse-open-btn:hover {
   transform: translate(5px, -5px);
+  background-color: #e8d4a7;
+}
+
+.uiverse-open-btn[aria-pressed='true'] {
+  background-color: #e3cb98;
+  border-color: #9e824f;
+  box-shadow: -5px 5px 0px 0px #b89b67;
 }
 
 .uiverse-open-btn:focus-visible {
