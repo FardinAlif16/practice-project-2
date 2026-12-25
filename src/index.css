@@ -248,22 +248,36 @@ body {
 /* View tabs */
 .view-tabs {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  padding: 10px 12px;
+  padding: 10px 8px;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (min-width: 440px) {
+  .view-tabs {
+    gap: 6px;
+  }
+
+  .tab-btn {
+    gap: 8px;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+  }
 }
 
 .tab-btn:hover {
@@ -337,9 +351,10 @@ body {
 
 .error-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   background: var(--act-bg);
   border: 1px solid var(--act-border);
   color: var(--act-text);
@@ -348,6 +363,7 @@ body {
   margin-bottom: 14px;
   font-size: 0.9rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .btn-dismiss {
@@ -678,6 +694,7 @@ body {
   font-size: 0.96rem;
   font-weight: 600;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 /* Readings section */
@@ -1021,6 +1038,7 @@ body {
   padding: 10px 12px;
   font-size: 0.86rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .feedback-error {
