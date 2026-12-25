@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FridgeCard } from './components/FridgeCard';
+import { AlertCircle, Loader2, X } from 'lucide-react';
 import { FridgeDetail } from './components/FridgeDetail';
 import { HandoverView } from './components/HandoverView';
-import { Header, type ActiveView } from './components/Header';
+import { PageHeader } from './components/PageHeader';
+import { RefrigeratorTable } from './components/RefrigeratorTable';
+import { Sidebar, type ActiveView } from './components/Sidebar';
+import { SummaryPanels } from './components/SummaryPanels';
 import { SHIFT_A } from './data/shiftA';
 import {
   loadActiveShift,
@@ -11,9 +14,10 @@ import {
   saveDecisionsForShift,
 } from './logic/storage';
 import { evaluateShift, validateShiftJson } from './logic/triage';
-import type { ActionType, Decision, DecisionsByShift, ShiftData } from './types';
+import type { ActionType, Decision, DecisionsByShift, ShiftData, ShiftDecisions, Status } from './types';
 
 const SIMULATED_DELAY_MS = 1000;
+const EMPTY_DECISIONS: ShiftDecisions = {};
 
 function formatDeviceClock(date: Date): string {
   return date.toLocaleTimeString([], {
@@ -30,6 +34,7 @@ export default function App() {
   );
   const [activeView, setActiveView] = useState<ActiveView>('board');
   const [selectedFridgeId, setSelectedFridgeId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<Status | null>(null);
   const [makeSavesFail, setMakeSavesFail] = useState(false);
 
   const [isLoadingShift, setIsLoadingShift] = useState(false);
@@ -37,21 +42,28 @@ export default function App() {
   const [fileError, setFileError] = useState<string | null>(null);
 
   const detailHeadingRef = useRef<HTMLHeadingElement>(null);
-  const cardButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const rowButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Persist active shift whenever it changes (R7)
   useEffect(() => {
     saveActiveShift(shift);
   }, [shift]);
 
-  // Evaluate and sort fridges from raw readings (never hand-typed)
+  // Evaluate and sort all fridges dynamically from raw readings
   const evaluatedFridges = useMemo(() => evaluateShift(shift), [shift]);
   const nonSafeFridges = useMemo(
     () => evaluatedFridges.filter((f) => f.status !== 'Safe'),
     [evaluatedFridges],
   );
+  const visibleFridges = useMemo(
+    () =>
+      statusFilter
+        ? evaluatedFridges.filter((f) => f.status === statusFilter)
+        : evaluatedFridges,
+    [evaluatedFridges, statusFilter],
+  );
 
-  const currentDecisions = decisionsByShift[shift.shift_id] ?? {};
+  const currentDecisions = decisionsByShift[shift.shift_id] ?? EMPTY_DECISIONS;
   const undecidedCount = useMemo(
     () => nonSafeFridges.filter((f) => !currentDecisions[f.fridge.id]).length,
     [nonSafeFridges, currentDecisions],
@@ -62,14 +74,14 @@ export default function App() {
     [evaluatedFridges, selectedFridgeId],
   );
 
-  // Escape key closes detail view and restores keyboard focus to the fridge card
+  // Escape key closes detail view and restores keyboard focus
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && selectedFridgeId && activeView === 'board') {
         const prevId = selectedFridgeId;
         setSelectedFridgeId(null);
         requestAnimationFrame(() => {
-          cardButtonRefs.current[prevId]?.focus();
+          rowButtonRefs.current[prevId]?.focus();
         });
       }
     };
@@ -90,9 +102,13 @@ export default function App() {
     setSelectedFridgeId(null);
     if (prevId) {
       requestAnimationFrame(() => {
-        cardButtonRefs.current[prevId]?.focus();
+        rowButtonRefs.current[prevId]?.focus();
       });
     }
+  };
+
+  const handleToggleFilter = (status: Status) => {
+    setStatusFilter((prev) => (prev === status ? null : status));
   };
 
   const handleSelectFile = (file: File) => {
@@ -110,7 +126,6 @@ export default function App() {
 
     reader.onload = () => {
       const rawText = typeof reader.result === 'string' ? reader.result : '';
-      // R1: ~1 second delay so loading state can be seen
       setTimeout(() => {
         const result = validateShiftJson(rawText);
         setIsLoadingShift(false);
@@ -122,6 +137,7 @@ export default function App() {
 
         setShift(result.data);
         setSelectedFridgeId(null);
+        setStatusFilter(null);
         setFileError(null);
       }, SIMULATED_DELAY_MS);
     };
@@ -167,7 +183,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Header
+      <Sidebar
         shiftId={shift.shift_id}
         asOf={shift.as_of}
         activeView={activeView}
@@ -175,109 +191,103 @@ export default function App() {
         totalFridges={evaluatedFridges.length}
         undecidedCount={undecidedCount}
         nonSafeCount={nonSafeFridges.length}
-        makeSavesFail={makeSavesFail}
-        onToggleMakeSavesFail={setMakeSavesFail}
-        onSelectFile={handleSelectFile}
-        isLoadingShift={isLoadingShift}
       />
 
-      <main className="app-main">
-        {isLoadingShift && (
-          <div className="loading-banner" role="status" aria-live="polite">
-            <span className="spinner" aria-hidden="true" />
-            <span>{loadingLabel}</span>
-          </div>
-        )}
-
-        {fileError && (
-          <div className="error-banner" role="alert">
-            <span>{fileError}</span>
-            <button
-              type="button"
-              className="btn-dismiss"
-              onClick={() => setFileError(null)}
-              aria-label="Dismiss file error"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {activeView === 'board' ? (
-          evaluatedFridges.length === 0 ? (
-            <div className="empty-state">
-              <h2>Nothing to check</h2>
-              <p>
-                This shift file has no fridges listed. Use &ldquo;Load shift file&rdquo; to open another shift.
-              </p>
-            </div>
-          ) : (
-            <div className={`board-layout ${selectedFridge ? 'has-selection' : ''}`}>
-              <section
-                className="board-column"
-                aria-label="Triage board"
-              >
-                <div className="board-summary-bar">
-                  <span className="summary-text">
-                    Sorted by urgency, then doses ({evaluatedFridges.length} fridges)
-                  </span>
-                  <span className="summary-text">
-                    {nonSafeFridges.length === 0
-                      ? 'All Safe'
-                      : `${undecidedCount} of ${nonSafeFridges.length} need a decision`}
-                  </span>
-                </div>
-
-                <div className="fridge-list">
-                  {evaluatedFridges.map((item) => (
-                    <FridgeCard
-                      key={item.fridge.id}
-                      item={item}
-                      decision={currentDecisions[item.fridge.id]}
-                      isSelected={selectedFridge?.fridge.id === item.fridge.id}
-                      onSelect={handleSelectFridge}
-                      buttonRef={(el) => {
-                        cardButtonRefs.current[item.fridge.id] = el;
-                      }}
-                    />
-                  ))}
-                </div>
-              </section>
-
-              <div className="detail-column">
-                {selectedFridge ? (
-                  <FridgeDetail
-                    item={selectedFridge}
-                    decision={currentDecisions[selectedFridge.fridge.id]}
-                    makeSavesFail={makeSavesFail}
-                    onSaveDecision={handleSaveDecision}
-                    onClose={handleCloseDetail}
-                    headingRef={detailHeadingRef}
-                  />
-                ) : (
-                  <div className="detail-placeholder">
-                    <h2>Select a fridge</h2>
-                    <p>
-                      Open any fridge on the left to see why it has its status, inspect all nine
-                      temperature slots against the 2.0 to 8.0 °C safe range, and record a decision
-                      for Selina&apos;s morning handover.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )
-        ) : (
-          <HandoverView
+      <div className="content-shell">
+        <main className="main-content">
+          <PageHeader
             shiftId={shift.shift_id}
             asOf={shift.as_of}
-            totalFridges={evaluatedFridges.length}
-            nonSafeFridges={nonSafeFridges}
-            decisions={currentDecisions}
-            onInspectFridge={handleSelectFridge}
+            makeSavesFail={makeSavesFail}
+            onToggleMakeSavesFail={setMakeSavesFail}
+            onSelectFile={handleSelectFile}
+            isLoadingShift={isLoadingShift}
           />
-        )}
-      </main>
+
+          {isLoadingShift && (
+            <div className="loading-banner" role="status" aria-live="polite">
+              <Loader2 size={16} strokeWidth={2.2} className="spin-icon" aria-hidden="true" />
+              <span>{loadingLabel}</span>
+            </div>
+          )}
+
+          {fileError && (
+            <div className="error-banner" role="alert">
+              <div className="error-banner-msg">
+                <AlertCircle size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{fileError}</span>
+              </div>
+              <button
+                type="button"
+                className="btn-dismiss"
+                onClick={() => setFileError(null)}
+                aria-label="Dismiss file error"
+              >
+                <X size={14} strokeWidth={2} aria-hidden="true" />
+                <span>Dismiss</span>
+              </button>
+            </div>
+          )}
+
+          {activeView === 'board' ? (
+            evaluatedFridges.length === 0 ? (
+              <div className="empty-state">
+                <h2>No refrigerators in this shift</h2>
+                <p>
+                  There is nothing to check. Load another shift file to begin monitoring.
+                </p>
+              </div>
+            ) : (
+              <>
+                <SummaryPanels
+                  fridges={evaluatedFridges}
+                  activeFilter={statusFilter}
+                  onToggleFilter={handleToggleFilter}
+                />
+
+                <div className={`workspace-grid ${selectedFridge ? 'has-selection' : ''}`}>
+                  <div className="workspace-table-col">
+                    <RefrigeratorTable
+                      fridges={visibleFridges}
+                      decisions={currentDecisions}
+                      selectedFridgeId={selectedFridge?.fridge.id ?? null}
+                      activeFilter={statusFilter}
+                      onClearFilter={() => setStatusFilter(null)}
+                      onSelectFridge={handleSelectFridge}
+                      setRowButtonRef={(id, el) => {
+                        rowButtonRefs.current[id] = el;
+                      }}
+                    />
+                  </div>
+
+                  {selectedFridge && (
+                    <div className="workspace-detail-col">
+                      <FridgeDetail
+                        key={`${shift.shift_id}-${selectedFridge.fridge.id}`}
+                        item={selectedFridge}
+                        decision={currentDecisions[selectedFridge.fridge.id]}
+                        makeSavesFail={makeSavesFail}
+                        onSaveDecision={handleSaveDecision}
+                        onClose={handleCloseDetail}
+                        headingRef={detailHeadingRef}
+                      />
+                    </div>
+                  )}
+                </div>
+              </>
+            )
+          ) : (
+            <HandoverView
+              shiftId={shift.shift_id}
+              asOf={shift.as_of}
+              allFridges={evaluatedFridges}
+              nonSafeFridges={nonSafeFridges}
+              decisions={currentDecisions}
+              onInspectFridge={handleSelectFridge}
+            />
+          )}
+        </main>
+      </div>
     </div>
   );
 }

@@ -19,8 +19,10 @@ Other commands:
 - **React 19** & **React DOM** — UI state and rendering
 - **TypeScript** — static types for shift data, triage evaluation, and decisions
 - **Vite** — dev server and static production bundler
+- **Lucide React** — consistent stroke icons across navigation, status badges, and actions
 - **Vitest** — unit test runner for triage rules and file validation
-- No external CSS or charting libraries; layout, accessibility styles, and the 9-slot temperature chart are custom CSS and inline SVG.
+- Custom CSS design tokens (`src/styles/design-tokens.css`) and inline SVG 9-slot temperature chart.
+- **Typography:** Configured for **Braden Soft** (`@font-face` in `src/styles/design-tokens.css`). Place the licensed `braden-soft.woff2` file at `public/fonts/braden-soft.woff2` to activate it; until supplied, the interface uses a clean system sans-serif fallback.
 
 ## AI Tools Used
 

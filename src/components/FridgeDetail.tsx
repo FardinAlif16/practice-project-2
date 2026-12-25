@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { AlertCircle, ArrowLeft, CheckCircle2, Thermometer, X } from 'lucide-react';
 import { formatTemp } from '../logic/triage';
 import {
   ACTION_OPTIONS,
@@ -22,7 +23,7 @@ function getSlotStatusTag(value: number | null): { label: string; cls: string } 
   if (value <= 0.0) return { label: '≤ 0.0 °C', cls: 'slot-freeze' };
   if (value < 2.0) return { label: '< 2.0 °C', cls: 'slot-out' };
   if (value > 8.0) return { label: '> 8.0 °C', cls: 'slot-out' };
-  return { label: '2.0–8.0', cls: 'slot-in' };
+  return { label: 'In range', cls: 'slot-in' };
 }
 
 export function FridgeDetail({
@@ -33,7 +34,7 @@ export function FridgeDetail({
   onClose,
   headingRef,
 }: FridgeDetailProps) {
-  const { fridge, status, reason, slots } = item;
+  const { fridge, status, reason, slots, latestReading } = item;
 
   const [selectedAction, setSelectedAction] = useState<ActionType | ''>(decision?.action ?? '');
   const [note, setNote] = useState<string>(decision?.note ?? '');
@@ -43,21 +44,8 @@ export function FridgeDetail({
   const [isSaving, setIsSaving] = useState(false);
 
   const saveBtnRef = useRef<HTMLButtonElement>(null);
-  const currentFridgeIdRef = useRef(fridge.id);
 
-  // Sync draft when switching to a different fridge
-  useEffect(() => {
-    currentFridgeIdRef.current = fridge.id;
-    setSelectedAction(decision?.action ?? '');
-    setNote(decision?.note ?? '');
-    setValidationError(null);
-    setSaveError(null);
-    setSaveSuccess(null);
-    setIsSaving(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fridge.id]);
-
-  // Compute chart y-axis bounds so 0.0, 2.0, 8.0, and all values fit comfortably
+  // Chart bounds so 0.0, 2.0, 8.0, and all values fit cleanly
   const numericValues = slots
     .map((s) => s.value)
     .filter((v): v is number => v !== null);
@@ -68,7 +56,7 @@ export function FridgeDetail({
   const ySpan = Math.max(1, yMax - yMin);
 
   const chartW = 460;
-  const chartH = 160;
+  const chartH = 164;
   const padLeft = 36;
   const padRight = 14;
   const padTop = 14;
@@ -83,7 +71,7 @@ export function FridgeDetail({
   const safeBottomY = yFor(2.0);
   const freezeY = yFor(0.0);
 
-  // Build connected polyline segments only between consecutive non-null slots
+  // Connected line segments only across consecutive non-null slots (never fabricate across null)
   const lineSegments: string[] = [];
   let currentSegment: string[] = [];
   slots.forEach((slot, i) => {
@@ -120,44 +108,44 @@ export function FridgeDetail({
     }
 
     setIsSaving(true);
-    const targetFridgeId = fridge.id;
     try {
-      const saved = await onSaveDecision(targetFridgeId, selectedAction, note.trim());
-      if (currentFridgeIdRef.current !== targetFridgeId) return;
+      const saved = await onSaveDecision(fridge.id, selectedAction, note.trim());
       setNote(saved.note);
       setSaveSuccess(`Decision saved at ${saved.savedAt}.`);
     } catch (err) {
-      if (currentFridgeIdRef.current !== targetFridgeId) return;
       const msg =
         err instanceof Error
           ? err.message
           : 'Save failed — decision was not saved. Your action and note were kept so you can try again.';
       setSaveError(msg);
-      // Keep keyboard flow smooth so user can immediately retry or adjust
       requestAnimationFrame(() => {
         saveBtnRef.current?.focus();
       });
     } finally {
-      if (currentFridgeIdRef.current === targetFridgeId) {
-        setIsSaving(false);
-      }
+      setIsSaving(false);
     }
   };
 
   return (
-    <section
-      className="detail-panel"
-      aria-labelledby="detail-fridge-heading"
-    >
+    <section className="detail-panel" aria-labelledby="detail-fridge-heading">
+      <div className="detail-topbar">
+        <button type="button" className="btn-back" onClick={onClose}>
+          <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
+          <span>Back to dashboard</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn-close-desktop"
+          onClick={onClose}
+          aria-label="Close refrigerator details"
+        >
+          <X size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+
       <div className="detail-header">
-        <div className="detail-header-left">
-          <button
-            type="button"
-            className="btn-back"
-            onClick={onClose}
-          >
-            ← Back to board
-          </button>
+        <div className="detail-title-group">
           <div className="detail-title-row">
             <h2
               id="detail-fridge-heading"
@@ -165,37 +153,59 @@ export function FridgeDetail({
               tabIndex={-1}
               className="detail-title"
             >
-              {fridge.name} <span className="detail-id">({fridge.id})</span>
+              {fridge.name}
             </h2>
-            <StatusBadge status={status} />
+            <span className="detail-id">{fridge.id}</span>
           </div>
-          <p className="detail-submeta tabular-nums">
-            {fridge.doses.toLocaleString('en-US')} doses stored
+          <p className="detail-doses tabular-nums">
+            {fridge.doses.toLocaleString('en-US')} vaccine doses
           </p>
+        </div>
+        <StatusBadge status={status} />
+      </div>
+
+      <div className="detail-temp-strip">
+        <div className="temp-highlight">
+          <Thermometer size={18} strokeWidth={2} className="temp-icon" aria-hidden="true" />
+          <div>
+            <span className="temp-strip-label">Latest reading</span>
+            {latestReading && latestReading.value !== null ? (
+              <span className="temp-strip-value tabular-nums">
+                {formatTemp(latestReading.value)}{' '}
+                <span className="temp-strip-time">at {latestReading.time} (+06:00)</span>
+              </span>
+            ) : (
+              <span className="temp-strip-value temp-missing">No reading</span>
+            )}
+          </div>
+        </div>
+
+        <div className="safe-range-box">
+          <span className="temp-strip-label">Safe range</span>
+          <span className="safe-range-val tabular-nums">2.0 °C – 8.0 °C</span>
         </div>
       </div>
 
-      {/* R3: Plain-sentence Reason */}
+      {/* R3: One plain-sentence status explanation */}
       <div className="reason-box">
-        <span className="section-eyebrow">Why this status</span>
+        <span className="section-eyebrow">Status explanation</span>
         <p className="reason-sentence">{reason}</p>
       </div>
 
-      {/* R3: 9 Reading Slots + Visible 2.0 to 8.0 °C range beside readings */}
+      {/* R3: All 9 slots + chart with 2.0 to 8.0 °C range beside readings */}
       <div className="readings-section">
         <div className="readings-header">
-          <h3 className="section-heading">All 9 reading slots (BDT +06:00)</h3>
-          <span className="safe-range-pill">Safe range: 2.0 to 8.0 °C</span>
+          <h3 className="section-heading">9-Slot Temperature History (+06:00)</h3>
+          <span className="safe-range-pill">Safe: 2.0 to 8.0 °C</span>
         </div>
 
-        <div className="chart-wrap" aria-hidden="true">
+        <div className="chart-wrap">
           <svg
             viewBox={`0 0 ${chartW} ${chartH}`}
             className="temp-chart"
             role="img"
-            aria-label={`Temperature trend for ${fridge.name} with 2.0 to 8.0 °C safe range`}
+            aria-label={`Temperature history chart for ${fridge.name} showing the 2.0 to 8.0 °C safe band`}
           >
-            {/* Safe band 2.0 to 8.0 °C */}
             <rect
               x={padLeft}
               y={safeTopY}
@@ -203,20 +213,8 @@ export function FridgeDetail({
               height={Math.max(0, safeBottomY - safeTopY)}
               className="chart-safe-band"
             />
-            <line
-              x1={padLeft}
-              y1={safeTopY}
-              x2={chartW - padRight}
-              y2={safeTopY}
-              className="chart-safe-line"
-            />
-            <line
-              x1={padLeft}
-              y1={safeBottomY}
-              x2={chartW - padRight}
-              y2={safeBottomY}
-              className="chart-safe-line"
-            />
+            <line x1={padLeft} y1={safeTopY} x2={chartW - padRight} y2={safeTopY} className="chart-safe-line" />
+            <line x1={padLeft} y1={safeBottomY} x2={chartW - padRight} y2={safeBottomY} className="chart-safe-line" />
             <text x={padLeft - 6} y={safeTopY + 3} textAnchor="end" className="chart-axis-label chart-axis-safe">
               8.0
             </text>
@@ -224,34 +222,19 @@ export function FridgeDetail({
               2.0
             </text>
 
-            {/* Freeze line 0.0 °C */}
-            <line
-              x1={padLeft}
-              y1={freezeY}
-              x2={chartW - padRight}
-              y2={freezeY}
-              className="chart-freeze-line"
-            />
+            <line x1={padLeft} y1={freezeY} x2={chartW - padRight} y2={freezeY} className="chart-freeze-line" />
             <text x={padLeft - 6} y={freezeY + 3} textAnchor="end" className="chart-axis-label chart-axis-freeze">
               0.0
             </text>
 
-            {/* Safe band label */}
-            <text
-              x={chartW - padRight - 4}
-              y={safeTopY + 12}
-              textAnchor="end"
-              className="chart-band-label"
-            >
+            <text x={chartW - padRight - 4} y={safeTopY + 12} textAnchor="end" className="chart-band-label">
               Safe 2.0–8.0 °C
             </text>
 
-            {/* Connected segments */}
             {lineSegments.map((pts, idx) => (
               <polyline key={idx} points={pts} className="chart-line" fill="none" />
             ))}
 
-            {/* Points and missing slot gaps */}
             {slots.map((slot, i) => {
               const cx = xFor(i);
               if (slot.value === null) {
@@ -264,20 +247,10 @@ export function FridgeDetail({
                       y2={chartH - padBottom}
                       className="chart-missing-col"
                     />
-                    <text
-                      x={cx}
-                      y={chartH - padBottom - 4}
-                      textAnchor="middle"
-                      className="chart-missing-x"
-                    >
+                    <text x={cx} y={chartH - padBottom - 4} textAnchor="middle" className="chart-missing-x">
                       ×
                     </text>
-                    <text
-                      x={cx}
-                      y={chartH - 7}
-                      textAnchor="middle"
-                      className="chart-time-label"
-                    >
+                    <text x={cx} y={chartH - 7} textAnchor="middle" className="chart-time-label">
                       {slot.time}
                     </text>
                   </g>
@@ -293,12 +266,7 @@ export function FridgeDetail({
               return (
                 <g key={slot.index}>
                   <circle cx={cx} cy={cy} r="4.2" className={pointCls} />
-                  <text
-                    x={cx}
-                    y={chartH - 7}
-                    textAnchor="middle"
-                    className="chart-time-label"
-                  >
+                  <text x={cx} y={chartH - 7} textAnchor="middle" className="chart-time-label">
                     {slot.time}
                   </text>
                 </g>
@@ -311,11 +279,7 @@ export function FridgeDetail({
           {slots.map((slot) => {
             const tag = getSlotStatusTag(slot.value);
             return (
-              <div
-                key={slot.index}
-                role="listitem"
-                className={`slot-cell ${tag.cls}`}
-              >
+              <div key={slot.index} role="listitem" className={`slot-cell ${tag.cls}`}>
                 <span className="slot-time tabular-nums">{slot.time}</span>
                 {slot.value !== null ? (
                   <span className="slot-value tabular-nums">{formatTemp(slot.value)}</span>
@@ -337,14 +301,18 @@ export function FridgeDetail({
 
         {status === 'Safe' ? (
           <p className="safe-note">
-            This fridge is Safe. No action or handover decision is required.
+            <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" />
+            <span>This refrigerator is Safe. No action or handover decision is required.</span>
           </p>
         ) : (
           <>
             {decision && (
               <div className="saved-summary">
                 <div className="saved-summary-top">
-                  <span className="saved-badge">Saved decision</span>
+                  <span className="saved-badge">
+                    <CheckCircle2 size={14} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Saved decision</span>
+                  </span>
                   <span className="saved-time tabular-nums">Saved at {decision.savedAt}</span>
                 </div>
                 <p className="saved-action">{decision.action}</p>
@@ -355,7 +323,7 @@ export function FridgeDetail({
             <form className="decision-form" onSubmit={handleSubmit} noValidate>
               <fieldset className="action-fieldset" disabled={isSaving}>
                 <legend className="field-label">
-                  {decision ? 'Replace action' : 'Choose action'}
+                  {decision ? 'Replace action' : 'Action taken'}
                 </legend>
                 <div className="action-options">
                   {ACTION_OPTIONS.map((option) => {
@@ -385,7 +353,7 @@ export function FridgeDetail({
               <div className="note-field">
                 <div className="note-label-row">
                   <label htmlFor="decision-note" className="field-label">
-                    Note for Selina (1–200 characters)
+                    Handover note for Selina (1–200 characters)
                   </label>
                   <span
                     className={`char-counter tabular-nums ${isOverLimit ? 'char-counter-over' : ''}`}
@@ -404,25 +372,28 @@ export function FridgeDetail({
                     setNote(e.target.value);
                     setValidationError(null);
                   }}
-                  placeholder="Example: Moved 1,200 doses to Main 1 and logged seal issue."
+                  placeholder="Example: Moved 1,200 doses to Main 1 and logged door seal check."
                 />
               </div>
 
               {validationError && (
                 <div className="feedback-box feedback-error" role="alert">
-                  {validationError}
+                  <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>{validationError}</span>
                 </div>
               )}
 
               {saveError && (
                 <div className="feedback-box feedback-error" role="alert">
-                  {saveError}
+                  <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>{saveError}</span>
                 </div>
               )}
 
               {saveSuccess && (
                 <div className="feedback-box feedback-success" role="status">
-                  {saveSuccess}
+                  <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>{saveSuccess}</span>
                 </div>
               )}
 

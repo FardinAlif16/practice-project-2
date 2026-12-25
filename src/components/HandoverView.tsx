@@ -1,3 +1,4 @@
+import { CheckCircle2, ChevronRight, Clock } from 'lucide-react';
 import { formatAsOfBdt, formatTemp } from '../logic/triage';
 import type { EvaluatedFridge, ShiftDecisions } from '../types';
 import { StatusBadge } from './StatusBadge';
@@ -5,7 +6,7 @@ import { StatusBadge } from './StatusBadge';
 interface HandoverViewProps {
   shiftId: string;
   asOf: string;
-  totalFridges: number;
+  allFridges: EvaluatedFridge[];
   nonSafeFridges: EvaluatedFridge[];
   decisions: ShiftDecisions;
   onInspectFridge: (fridgeId: string) => void;
@@ -14,55 +15,87 @@ interface HandoverViewProps {
 export function HandoverView({
   shiftId,
   asOf,
-  totalFridges,
+  allFridges,
   nonSafeFridges,
   decisions,
   onInspectFridge,
 }: HandoverViewProps) {
+  const actNowCount = allFridges.filter((f) => f.status === 'Act now').length;
+  const noSignalCount = allFridges.filter((f) => f.status === 'No signal').length;
+  const watchCount = allFridges.filter((f) => f.status === 'Watch').length;
   const undecidedCount = nonSafeFridges.filter((f) => !decisions[f.fridge.id]).length;
   const decidedCount = nonSafeFridges.length - undecidedCount;
 
   return (
     <section className="handover-view" aria-labelledby="handover-heading">
-      <div className="handover-summary">
-        <div>
-          <h2 id="handover-heading" className="handover-title">
-            Morning Handover for Selina
-          </h2>
-          <p className="handover-subtitle">
-            Shift {shiftId} · As of {formatAsOfBdt(asOf)}
-          </p>
+      <div className="handover-header-card">
+        <div className="handover-header-top">
+          <div>
+            <h2 id="handover-heading" className="handover-title">
+              Morning Handover Report
+            </h2>
+            <p className="handover-subtitle">
+              Prepared for Selina · Shift {shiftId} · As of {formatAsOfBdt(asOf)}
+            </p>
+          </div>
+
+          <div
+            className={`handover-status-pill ${undecidedCount > 0 ? 'handover-pill-pending' : 'handover-pill-done'}`}
+            role="status"
+          >
+            {allFridges.length === 0 ? (
+              <span>No refrigerators in this shift</span>
+            ) : nonSafeFridges.length === 0 ? (
+              <span>All refrigerators Safe — 0 decisions needed</span>
+            ) : undecidedCount > 0 ? (
+              <span>
+                <strong>{undecidedCount}</strong> of {nonSafeFridges.length} still need a decision
+              </span>
+            ) : (
+              <span>
+                All <strong>{decidedCount}</strong> incidents have a recorded decision
+              </span>
+            )}
+          </div>
         </div>
 
-        <div
-          className={`handover-counter ${undecidedCount > 0 ? 'counter-pending' : 'counter-complete'}`}
-          role="status"
-        >
-          {totalFridges === 0 ? (
-            <span>No fridges in this shift</span>
-          ) : nonSafeFridges.length === 0 ? (
-            <span>All fridges are Safe — 0 decisions needed</span>
-          ) : undecidedCount > 0 ? (
-            <span>
-              <strong>{undecidedCount}</strong> of {nonSafeFridges.length} still need a decision
-            </span>
-          ) : (
-            <span>
-              All <strong>{decidedCount}</strong> non-Safe fridges have a recorded decision
-            </span>
-          )}
+        <div className="handover-stats-strip">
+          <div className="hstat">
+            <span className="hstat-label">Total units</span>
+            <span className="hstat-val tabular-nums">{allFridges.length}</span>
+          </div>
+          <div className="hstat">
+            <span className="hstat-label">Act now</span>
+            <span className="hstat-val tabular-nums hstat-act">{actNowCount}</span>
+          </div>
+          <div className="hstat">
+            <span className="hstat-label">No signal</span>
+            <span className="hstat-val tabular-nums hstat-nosig">{noSignalCount}</span>
+          </div>
+          <div className="hstat">
+            <span className="hstat-label">Watch</span>
+            <span className="hstat-val tabular-nums hstat-watch">{watchCount}</span>
+          </div>
+          <div className="hstat">
+            <span className="hstat-label">Completed</span>
+            <span className="hstat-val tabular-nums hstat-ok">{decidedCount}</span>
+          </div>
+          <div className="hstat">
+            <span className="hstat-label">Pending</span>
+            <span className="hstat-val tabular-nums hstat-pending">{undecidedCount}</span>
+          </div>
         </div>
       </div>
 
-      {totalFridges === 0 ? (
+      {allFridges.length === 0 ? (
         <div className="empty-state">
-          <h3>Nothing to check</h3>
-          <p>This shift file contains no fridges. Load another shift file to review cold-chain units.</p>
+          <h3>No refrigerators in this shift</h3>
+          <p>There is nothing to check. Load another shift file to begin monitoring.</p>
         </div>
       ) : nonSafeFridges.length === 0 ? (
         <div className="empty-state">
-          <h3>All fridges are Safe</h3>
-          <p>Every fridge stayed within safe limits with active signals. No handover actions are required.</p>
+          <h3>All refrigerators are Safe</h3>
+          <p>Every unit stayed within 2.0–8.0 °C with active signals. No handover actions required.</p>
         </div>
       ) : (
         <div className="handover-list">
@@ -71,11 +104,11 @@ export function HandoverView({
             return (
               <article key={item.fridge.id} className="handover-card">
                 <div className="handover-card-head">
-                  <div className="handover-fridge-id-block">
-                    <h3 className="handover-fridge-name">
-                      {item.fridge.name}{' '}
-                      <span className="fridge-id">{item.fridge.id}</span>
-                    </h3>
+                  <div>
+                    <div className="handover-name-row">
+                      <h3 className="handover-fridge-name">{item.fridge.name}</h3>
+                      <span className="unit-id">{item.fridge.id}</span>
+                    </div>
                     <span className="handover-meta tabular-nums">
                       {item.fridge.doses.toLocaleString('en-US')} doses ·{' '}
                       {item.latestReading && item.latestReading.value !== null
@@ -87,15 +120,19 @@ export function HandoverView({
                 </div>
 
                 <p className="handover-reason">
-                  <strong>Reason:</strong> {item.reason}
+                  <span className="reason-prefix">Reason:</span> {item.reason}
                 </p>
 
                 {decision ? (
                   <div className="handover-decision handover-decision-saved">
                     <div className="handover-decision-row">
-                      <span className="handover-action-tag">{decision.action}</span>
+                      <span className="handover-action-tag">
+                        <CheckCircle2 size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <span>{decision.action}</span>
+                      </span>
                       <span className="handover-saved-time tabular-nums">
-                        Saved at {decision.savedAt}
+                        <Clock size={12} strokeWidth={2} aria-hidden="true" />
+                        <span>Saved at {decision.savedAt}</span>
                       </span>
                     </div>
                     <p className="handover-note">{decision.note}</p>
@@ -104,7 +141,8 @@ export function HandoverView({
                       className="btn-link"
                       onClick={() => onInspectFridge(item.fridge.id)}
                     >
-                      View readings / replace decision
+                      <span>View readings or replace decision</span>
+                      <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
                     </button>
                   </div>
                 ) : (
@@ -115,7 +153,8 @@ export function HandoverView({
                       className="btn btn-secondary btn-sm"
                       onClick={() => onInspectFridge(item.fridge.id)}
                     >
-                      Record decision
+                      <span>Record decision</span>
+                      <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
                     </button>
                   </div>
                 )}
