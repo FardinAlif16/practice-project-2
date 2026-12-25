@@ -45,7 +45,7 @@ export function SummaryPanels({
             <div className="summary-card-top">
               <span className="summary-label">{status}</span>
               <span className="summary-icon" aria-hidden="true">
-                <AnimatedStatusCheck checked={isActive} />
+                <AnimatedStatusCheck status={status} checked={isActive} />
               </span>
             </div>
             <div className="summary-card-bottom">

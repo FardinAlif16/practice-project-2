@@ -8,8 +8,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   -webkit-tap-highlight-color: transparent;
   transform: translate3d(0, 0, 0);
   flex-shrink: 0;
@@ -18,12 +18,12 @@
 .uiverse-check::before {
   content: "";
   position: absolute;
-  top: -14px;
-  left: -14px;
+  top: -13px;
+  left: -13px;
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(34, 50, 84, 0.05);
+  background: rgba(34, 50, 84, 0.06);
   opacity: 0;
   transition: opacity 0.2s ease;
   pointer-events: none;
@@ -36,19 +36,21 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.85;
   transform: translate3d(0, 0, 0);
-  transition: all 0.2s ease;
-  opacity: 0.72;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.uiverse-check svg path {
+/* Status icon strokes (un-draw smoothly when active, redraw when idle) */
+.uiverse-check .uiverse-icon-stroke {
   stroke-dasharray: 60;
   stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.3s linear;
+  opacity: 1;
+  transition: stroke-dashoffset 0.3s linear, opacity 0.18s ease;
 }
 
-.uiverse-check svg polyline {
+/* Checkmark stroke (draws in smoothly after icon un-draws) */
+.uiverse-check .uiverse-checkmark {
   stroke-dasharray: 22;
   stroke-dashoffset: 66;
   transition: stroke-dashoffset 0.2s linear;
@@ -61,20 +63,16 @@
 
 .summary-card:hover .uiverse-check svg,
 .uiverse-check:hover svg {
-  opacity: 1;
+  transform: scale(1.08);
 }
 
-.uiverse-check.uiverse-check-active svg {
-  opacity: 1;
-}
-
-.uiverse-check.uiverse-check-active svg path {
+.uiverse-check.uiverse-check-active .uiverse-icon-stroke {
   stroke-dashoffset: 60;
-  transition: all 0.3s linear;
+  opacity: 0;
+  transition: stroke-dashoffset 0.3s linear, opacity 0.15s ease 0.18s;
 }
 
-.uiverse-check.uiverse-check-active svg polyline {
+.uiverse-check.uiverse-check-active .uiverse-checkmark {
   stroke-dashoffset: 42;
-  transition: all 0.2s linear;
-  transition-delay: 0.15s;
+  transition: stroke-dashoffset 0.2s linear 0.15s;
 }
