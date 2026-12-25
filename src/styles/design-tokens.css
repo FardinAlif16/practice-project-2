@@ -80,6 +80,8 @@
 
   --color-border: #dfe7f2;
   --color-border-subtle: #eaf0f7;
+  --color-hover-cream: #faf6ee;
+  --color-hover-cream-border: #e6dcc7;
   --color-focus: #2866a8;
 
   /* Semantic status tokens */

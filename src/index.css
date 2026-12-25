@@ -425,8 +425,8 @@ svg text {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
+  background: var(--color-navy-hover);
+  border-color: var(--color-navy-hover);
   color: #ffffff;
 }
 
@@ -437,9 +437,9 @@ svg text {
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
+  color: var(--color-navy);
 }
 
 .btn-sm {
@@ -484,9 +484,9 @@ svg text {
 }
 
 .fail-switch:hover {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
+  color: var(--color-navy);
 }
 
 .fail-switch input {
@@ -665,18 +665,8 @@ svg text {
 }
 
 .summary-card:hover {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
-}
-
-.summary-card:hover .summary-label,
-.summary-card:hover .summary-status-tag {
-  color: #c5d4e8;
-}
-
-.summary-card:hover .summary-count {
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
 }
 
 .summary-card-active {
@@ -831,9 +821,9 @@ svg text {
 }
 
 .filter-clear-btn:hover {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
+  color: var(--color-navy);
 }
 
 .table-empty-filter {
@@ -884,29 +874,7 @@ svg text {
 }
 
 .fridge-row:hover {
-  background: var(--color-sidebar);
-  color: #ffffff;
-}
-
-.fridge-row:hover .unit-name,
-.fridge-row:hover .temp-value,
-.fridge-row:hover .doses-cell,
-.fridge-row:hover .time-cell {
-  color: #ffffff;
-}
-
-.fridge-row:hover .unit-id,
-.fridge-row:hover .row-decision-pending,
-.fridge-row:hover .muted-dash {
-  color: #c5d4e8;
-}
-
-.fridge-row:hover .row-decision-saved {
-  color: #b7f0dd;
-}
-
-.fridge-row:hover .temp-missing {
-  color: #ffd3b3;
+  background: var(--color-hover-cream);
 }
 
 .fridge-row-selected {
@@ -1004,9 +972,9 @@ svg text {
 }
 
 .btn-table-action:hover {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
+  color: var(--color-navy);
 }
 
 .btn-table-action-active {
@@ -1038,29 +1006,7 @@ svg text {
 }
 
 .mobile-fridge-card:hover {
-  background: var(--color-sidebar);
-  color: #ffffff;
-}
-
-.mobile-fridge-card:hover .unit-name,
-.mobile-fridge-card:hover .mobile-metric-val {
-  color: #ffffff;
-}
-
-.mobile-fridge-card:hover .unit-id,
-.mobile-fridge-card:hover .mobile-metric-label,
-.mobile-fridge-card:hover .mobile-metric-time,
-.mobile-fridge-card:hover .row-decision-pending {
-  color: #c5d4e8;
-}
-
-.mobile-fridge-card:hover .mobile-open-link {
-  color: #9dc5f5;
-}
-
-.mobile-fridge-card:hover .mobile-safe-hint,
-.mobile-fridge-card:hover .row-decision-saved {
-  color: #b7f0dd;
+  background: var(--color-hover-cream);
 }
 
 .mobile-fridge-card-selected {
@@ -1170,9 +1116,9 @@ svg text {
 }
 
 .btn-back:hover {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
+  color: var(--color-navy);
 }
 
 .btn-close-desktop {
@@ -1189,9 +1135,9 @@ svg text {
 }
 
 .btn-close-desktop:hover {
-  color: #ffffff;
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
+  color: var(--color-navy);
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
 }
 
 @media (min-width: 960px) {
@@ -1606,9 +1552,9 @@ svg text {
 }
 
 .action-radio-card:hover {
-  background: var(--color-sidebar);
-  border-color: var(--color-sidebar);
-  color: #ffffff;
+  background: var(--color-hover-cream);
+  border-color: var(--color-hover-cream-border);
+  color: var(--color-navy);
 }
 
 .action-radio-checked {
