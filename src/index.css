@@ -11,10 +11,18 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.48;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+button,
+input,
+textarea,
+select,
+svg text {
+  font-family: inherit;
 }
 
 .tabular-nums {

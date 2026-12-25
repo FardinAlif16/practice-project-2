@@ -5,7 +5,7 @@
 
 .uiverse-save-btn {
   transition: all 0.3s ease-in-out;
-  font-family: "Dosis", sans-serif;
+  font-family: var(--font-body);
   min-width: 150px;
   height: 60px;
   padding: 0 24px;

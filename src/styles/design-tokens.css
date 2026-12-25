@@ -1,13 +1,58 @@
 /*
- * Braden Soft font configuration.
- * Place licensed font files at public/fonts/braden-soft.woff2 (or static weight files)
- * to activate the typeface automatically. Until supplied, the interface uses a clean
- * system sans-serif fallback with zero artificial CSS scaling.
+ * Braden Soft (by Bartosz Wesołek) font configuration.
+ * Braden Soft is a commercial typeface and is not available on free CDNs.
+ * Place your licensed font files in public/fonts/ to activate it automatically:
+ *   public/fonts/braden-soft-regular.woff2 (or braden-soft.woff2 / .otf / .ttf)
+ *   public/fonts/braden-soft-medium.woff2
+ *   public/fonts/braden-soft-semibold.woff2
+ *   public/fonts/braden-soft-bold.woff2
+ * Until supplied, the interface uses local('Braden Soft') if installed on the OS,
+ * falling back to Dosis (open-source rounded condensed sans-serif).
  */
 @font-face {
   font-family: 'Braden Soft';
-  src: url('/fonts/braden-soft.woff2') format('woff2');
+  src:
+    local('Braden Soft'),
+    local('Braden Soft Regular'),
+    url('/fonts/braden-soft-regular.woff2') format('woff2'),
+    url('/fonts/braden-soft.woff2') format('woff2'),
+    url('/fonts/braden-soft-regular.otf') format('opentype'),
+    url('/fonts/braden-soft.otf') format('opentype'),
+    url('/fonts/braden-soft.ttf') format('truetype');
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Braden Soft';
+  src:
+    local('Braden Soft Medium'),
+    url('/fonts/braden-soft-medium.woff2') format('woff2'),
+    url('/fonts/braden-soft-medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Braden Soft';
+  src:
+    local('Braden Soft SemiBold'),
+    url('/fonts/braden-soft-semibold.woff2') format('woff2'),
+    url('/fonts/braden-soft-semibold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Braden Soft';
+  src:
+    local('Braden Soft Bold'),
+    url('/fonts/braden-soft-bold.woff2') format('woff2'),
+    url('/fonts/braden-soft-bold.otf') format('opentype');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -57,9 +102,9 @@
   --color-info-text: #235c9c;
   --color-info-bg: #e8f1fd;
 
-  /* Typography */
-  --font-display: 'Braden Soft', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  --font-body: 'Braden Soft', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  /* Typography: Braden Soft primary, Dosis rounded condensed sans fallback */
+  --font-display: 'Braden Soft', 'Dosis', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Braden Soft', 'Dosis', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Spacing scale */
   --space-1: 4px;
