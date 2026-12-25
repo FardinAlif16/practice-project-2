@@ -1,5 +1,5 @@
-import { AlertOctagon, AlertTriangle, CheckCircle2, WifiOff } from 'lucide-react';
 import type { EvaluatedFridge, Status } from '../types';
+import { AnimatedStatusCheck } from './AnimatedStatusCheck';
 
 interface SummaryPanelsProps {
   fridges: EvaluatedFridge[];
@@ -23,16 +23,16 @@ export function SummaryPanels({
     counts[item.status] += 1;
   }
 
-  const panels: { status: Status; cls: string; Icon: typeof AlertOctagon }[] = [
-    { status: 'Act now', cls: 'summary-act', Icon: AlertOctagon },
-    { status: 'No signal', cls: 'summary-nosig', Icon: WifiOff },
-    { status: 'Watch', cls: 'summary-watch', Icon: AlertTriangle },
-    { status: 'Safe', cls: 'summary-safe', Icon: CheckCircle2 },
+  const panels: { status: Status; cls: string }[] = [
+    { status: 'Act now', cls: 'summary-act' },
+    { status: 'No signal', cls: 'summary-nosig' },
+    { status: 'Watch', cls: 'summary-watch' },
+    { status: 'Safe', cls: 'summary-safe' },
   ];
 
   return (
     <section className="summary-grid" aria-label="Status counts">
-      {panels.map(({ status, cls, Icon }) => {
+      {panels.map(({ status, cls }) => {
         const isActive = activeFilter === status;
         return (
           <button
@@ -45,7 +45,7 @@ export function SummaryPanels({
             <div className="summary-card-top">
               <span className="summary-label">{status}</span>
               <span className="summary-icon" aria-hidden="true">
-                <Icon size={17} strokeWidth={2} />
+                <AnimatedStatusCheck checked={isActive} />
               </span>
             </div>
             <div className="summary-card-bottom">

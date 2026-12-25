@@ -1,0 +1,80 @@
+/*
+ * From Uiverse.io by mrhyddenn - https://uiverse.io/mrhyddenn/slippery-bear-64
+ * MIT License, Copyright (c) mrhyddenn
+ */
+
+.uiverse-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate3d(0, 0, 0);
+  flex-shrink: 0;
+}
+
+.uiverse-check::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(34, 50, 84, 0.05);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.uiverse-check svg {
+  position: relative;
+  z-index: 1;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  transform: translate3d(0, 0, 0);
+  transition: all 0.2s ease;
+  opacity: 0.72;
+}
+
+.uiverse-check svg path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+.uiverse-check svg polyline {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 66;
+  transition: stroke-dashoffset 0.2s linear;
+}
+
+.summary-card:hover .uiverse-check::before,
+.uiverse-check:hover::before {
+  opacity: 1;
+}
+
+.summary-card:hover .uiverse-check svg,
+.uiverse-check:hover svg {
+  opacity: 1;
+}
+
+.uiverse-check.uiverse-check-active svg {
+  opacity: 1;
+}
+
+.uiverse-check.uiverse-check-active svg path {
+  stroke-dashoffset: 60;
+  transition: all 0.3s linear;
+}
+
+.uiverse-check.uiverse-check-active svg polyline {
+  stroke-dashoffset: 42;
+  transition: all 0.2s linear;
+  transition-delay: 0.15s;
+}
