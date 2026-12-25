@@ -8,6 +8,7 @@ import {
   type EvaluatedFridge,
 } from '../types';
 import { StatusBadge } from './StatusBadge';
+import { SaveDecisionButton } from './SaveDecisionButton';
 
 interface FridgeDetailProps {
   item: EvaluatedFridge;
@@ -398,10 +399,9 @@ export function FridgeDetail({
               )}
 
               <div className="form-actions">
-                <button
-                  ref={saveBtnRef}
+                <SaveDecisionButton
+                  buttonRef={saveBtnRef}
                   type="submit"
-                  className="btn btn-primary"
                   disabled={isSaving}
                   aria-busy={isSaving}
                 >
@@ -412,7 +412,7 @@ export function FridgeDetail({
                       : decision
                         ? 'Replace decision'
                         : 'Save decision'}
-                </button>
+                </SaveDecisionButton>
                 {makeSavesFail && (
                   <span className="fail-warning-hint">
                     Test switch ON: next save will fail
